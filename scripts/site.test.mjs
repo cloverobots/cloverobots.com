@@ -147,7 +147,7 @@ test('Clove\'s own site never repeats the endorsement, and the companies link to
     assert.ok(page.html.includes(`href="${url}"`), `companies: no link to ${url}`);
     assert.ok(pages.find((p) => p.file === 'index.html').html.includes(`href="${url}"`), `home: no link to ${url}`);
   }
-  assert.match(text(pages.find((p) => p.file === 'index.html').html), /banû/);
+  assert.match(text(pages.find((p) => p.file === 'index.html').html), /Banu/);
 });
 
 test('Total Kinematics facts match its own site, with their honesty kept', () => {
