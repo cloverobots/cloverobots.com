@@ -39,7 +39,7 @@ export const COMPANIES = [
   {
     id: 'wiresharks',
     name: 'Wiresharks',
-    what: 'Clove’s security wing. Raptor, the autonomous cybersecurity agent, and Talon-1, the open-weight model that powers it.',
+    what: 'Clove’s security wing. It builds Raptor, an autonomous security agent, and Talon-1, the model behind it.',
     href: 'https://wiresharks.tech',
     site: 'wiresharks.tech',
   },
