@@ -19,7 +19,7 @@ export const NAV = [
 
 /** The one line of news in the bar above the title bar. */
 export const ANNOUNCE = {
-  text: 'Total Kinematics, Wiresharks and banû are joining Clove.',
+  text: 'Total Kinematics, Wiresharks and Banu are joining Clove.',
   /** The same news, short enough for a phone's width. */
   short: 'Three companies are joining Clove.',
   link: 'Companies',
@@ -45,7 +45,7 @@ export const COMPANIES = [
   },
   {
     id: 'banu',
-    name: 'banû',
+    name: 'Banu',
     what: 'Sensor arrays and edge computing for firefighting, search and hazardous-zone mapping.',
     href: 'https://buildbanu.vercel.app',
     site: 'buildbanu.vercel.app',

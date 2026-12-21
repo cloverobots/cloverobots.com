@@ -5,6 +5,7 @@ import Words from '../components/Words.astro';
 import Arrow from '../components/Arrow.astro';
 import TKLockup from '../components/TKLockup.astro';
 import WiresharksMark from '../components/WiresharksMark.astro';
+import BanuMark from '../components/BanuMark.astro';
 import { COMPANIES, CONTACT_EMAIL, CONTACT_HREF } from '../config/site';
 
 const [tk, wiresharks, banu] = COMPANIES;
@@ -12,7 +13,7 @@ const [tk, wiresharks, banu] = COMPANIES;
 
 <Layout
   title="Companies · Clove Robotics"
-  description="The companies of Clove Robotics: Total Kinematics builds the robots, Wiresharks secures them, and banû builds sensor arrays for hazardous work."
+  description="The companies of Clove Robotics: Total Kinematics builds the robots, Wiresharks secures them, and Banu builds sensor arrays for hazardous work."
   og="companies"
   ogAlt="The companies of Clove Robotics."
 >
@@ -49,10 +50,10 @@ const [tk, wiresharks, banu] = COMPANIES;
 
       <article class="company" id={banu.id} aria-labelledby="banu-name">
         <div class="who reveal">
-          <h2 id="banu-name" class="h1 name">{banu.name}</h2>
+          <h2 id="banu-name" class="h1 name"><BanuMark />{banu.name}</h2>
         </div>
         <div class="about reveal" style="--d:80ms">
-          <p class="lede">banû builds sensor arrays and edge computing for firefighting, search and hazardous-zone mapping.</p>
+          <p class="lede">Banu builds sensor arrays and edge computing for firefighting, search and hazardous-zone mapping.</p>
           <div class="links">
             <a class="link" href={banu.href} rel="noopener">{banu.site} <Arrow out /></a>
           </div>
