@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -12,7 +12,7 @@ assert.ok(existsSync(dist), 'dist/ is missing: run `npm run build` first');
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]));
 const files = walk(dist);
-const pages = files.filter((file) => file.endsWith('.html')).map((file) => ({ file: file.slice(dist.length), html: readFileSync(file, 'utf8') }));
+const pages = files.filter((file) => file.endsWith('.html')).map((file) => ({ file: file.slice(dist.length).replaceAll(sep, '/'), html: readFileSync(file, 'utf8') }));
 /** What a visitor reads: the markup without scripts, styles and tags. */
 const text = (html) =>
   html
@@ -109,7 +109,7 @@ test('one contact address, set in one place', () => {
   const config = readFileSync(join(src, 'config/site.ts'), 'utf8');
   const address = /CONTACT_EMAIL = '([^']+)'/.exec(config)[1];
   for (const file of walk(src)) {
-    if (file.endsWith('config/site.ts')) continue;
+    if (file === join(src, 'config/site.ts')) continue;
     assert.ok(!readFileSync(file, 'utf8').includes(address), `${file.slice(src.length)} writes the address out; import CONTACT_EMAIL`);
   }
   for (const { file, html } of pages) {
@@ -119,8 +119,16 @@ test('one contact address, set in one place', () => {
   }
 });
 
-test('footage is credited and starts from the script, never from a bare autoplay attribute', () => {
+test('footage is credited, clearly labeled illustrative, compliant, and starts from the script', () => {
+  // Removed legacy NASA files must not be shipped in dist/media.
+  for (const removed of ['eva69.mp4', 'orbit.mp4', 'build.mp4']) {
+    assert.ok(!existsSync(join(dist, 'media', removed)), `legacy NASA file ${removed} still exists in dist/media`);
+  }
+  assert.ok(existsSync(join(dist, 'media', 'CREDITS.md')), 'media/CREDITS.md is missing');
+
   for (const { file, html } of pages) {
+    const words = text(html);
+    assert.doesNotMatch(words, /\bNASA\b|Canadarm2|Cygnus|Astrobee|EVA 69/i, `${file}: contains removed third-party/NASA media reference`);
     const videos = html.match(/<video[^>]*>/g) ?? [];
     for (const video of videos) {
       assert.doesNotMatch(video, /\sautoplay/, `${file}: a video autoplays before reduced motion can stop it`);
@@ -128,14 +136,21 @@ test('footage is credited and starts from the script, never from a bare autoplay
     }
     // Stills are WebP, and each clip offers its AV1 encode before the H.264 one.
     assert.doesNotMatch(html, /\/media\/[\w-]+\.jpe?g/, `${file}: a JPEG still`);
-    for (const [, sources] of html.matchAll(/<video[^>]*>([\s\S]*?)<\/video>/g)) {
-      const types = [...sources.matchAll(/<source src="([^"]+)"/g)].map((m) => m[1]);
-      assert.equal(types.length, 2, `${file}: a clip needs two sources`);
-      assert.match(types[0], /\.av1\.mp4$/, `${file}: AV1 is not the first source`);
-      assert.match(types[1], /^(?!.*av1).*\.mp4$/, `${file}: no H.264 fallback`);
+    for (const [, attrs, sources] of html.matchAll(/<video([^>]*)>([\s\S]*?)<\/video>/g)) {
+      const [, name] = attrs.match(/poster="\/media\/([\w-]+)\.webp"/) ?? [];
+      assert.ok(name, `${file}: missing video poster`);
+      const files = [...sources.matchAll(/<source src="([^"]+)"/g)].map((m) => m[1]);
+      const edits = name === 'flight' ? ['flight-portrait', 'flight'] : [name];
+      const expected = edits.flatMap((edit) => [`/media/${edit}.av1.mp4`, `/media/${edit}.mp4`]);
+      assert.deepEqual(files, expected, `${file}: each cut needs AV1 followed by H.264`);
+      if (name === 'flight') {
+        assert.equal(sources.match(/media="\(max-aspect-ratio: 4\/5\)"/g)?.length, 2);
+        assert.match(words, /Banu · Hazardous-zone sensing/i);
+      }
     }
-    if (videos.length) assert.match(text(html), /NASA · 1x/i, `${file}: footage without its caption`);
-    assert.match(text(html), /NASA does not endorse Clove Robotics/, `${file}: no footage credit`);
+    if (videos.length) assert.match(words, /1x/i, `${file}: footage without speed label`);
+    assert.match(words, /do not depict deployed flight hardware or physical facilities/, `${file}: no illustrative media disclaimer in footer`);
+    assert.match(words, /Solar System Scope/, `${file}: missing CC BY 4.0 Earth texture attribution in footer`);
   }
 });
 
